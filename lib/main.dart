@@ -27,9 +27,6 @@ void main() async {
     throw Exception('Failed to initialize Adapty: $e');
   }
 
-  // No subscription SDK initialization needed for starter version
-  // This is where you would initialize your subscription management SDK
-
   runApp(FocusJournalApp(profileManager: profileManager));
 }
 
