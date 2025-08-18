@@ -1,26 +1,25 @@
-# Focus Journal for Flutter - Starter Version
+# Focus Journal for Flutter - Complete with Adapty Integration
 
-This is the starter version of the Focus Journal app, designed for developers who want to learn how to integrate subscription management into their Flutter apps. This version contains **no subscription management SDK** and uses a simple mock purchase flow to demonstrate the app structure and user experience.
+**Focus Journal** is a simple journaling app that demonstrates how to implement subscription management with Adapty. Users can create journal entries for free, but premium features like viewing entry history are protected behind a subscription paywall powered by Adapty.
 
 ## Table of Contents
+
 1. [Project Overview](#project-overview)
 2. [Prerequisites](#prerequisites)
 3. [Getting Started](#getting-started)
 4. [Project Structure](#project-structure)
-5. [Mock Purchase Flow](#mock-purchase-flow)
+5. [Adapty Integration](#adapty-integration)
 6. [Building for iOS](#building-for-ios)
 7. [Running the Example](#running-the-example)
-8. [Next Steps](#next-steps)
-
-## Project Overview
-
-**Focus Journal** is a simple journaling app that lets users log daily entries and view their history. This starter version demonstrates a "freemium" model structure where premium features are gated behind a subscription, but uses a mock purchase dialog instead of real payment processing.
+8. [Features](#features)
 
 ### Key Features
+
 - **Free functionality**: Users can create and save journal entries
-- **Premium feature**: Viewing journal history is locked behind a "premium subscription"
-- **Mock purchase flow**: Simple dialog-based subscription simulation
-- **Clean architecture**: Structured to easily integrate real subscription management
+- **Premium features**: Entry history viewing requires subscription
+- **Real subscription processing**: Powered by Adapty SDK
+- **Production-ready paywall**: Native Adapty paywall integration
+- **Cross-platform**: Supports both iOS and Android
 
 ## Prerequisites
 
@@ -28,70 +27,83 @@ This is the starter version of the Focus Journal app, designed for developers wh
 - **Dart** (compatible with Flutter version)
 - **Xcode** (for iOS development)
 - **Android Studio** (for Android development)
+- **Adapty account** with configured products and paywalls
 
 ## Getting Started
 
 1. **Clone or download this project**
 
-2. **Install Flutter dependencies**
+2. **Configure Adapty SDK Key**
+
+   Open `lib/Constants.dart` and replace the placeholder with your actual Adapty SDK key:
+
+   ```dart
+   class AppConstants {
+     static const String apiKey = "API key goes here";
+     static const String accessLevelId = "premium";
+     static const String placementId = "on_tap_history";
+   }
+   ```
+
+3. **Install Flutter dependencies**
+
    ```bash
    flutter pub get
    ```
 
-3. **Run the app**
+4. **Run the app**
    ```bash
    flutter run
    ```
 
-That's it! No additional configuration is needed for the starter version.
+**Important**: The app will not function properly until you add your Adapty SDK key in `Constants.dart`.
 
 ## Project Structure
 
 ```
 lib/
-├── constants.dart              # Configuration constants (placeholder for subscription SDK)
-├── main.dart                  # App entry point (no subscription SDK initialization)
+├── constants.dart              # Adapty configuration (API key, placement ID, access level)
+├── main.dart                  # App entry point with Adapty SDK initialization
 ├── models/
 │   └── journal_entry.dart     # Journal entry data model
 ├── providers/
 │   └── profile_manager.dart   # State management for premium status and entries
 └── views/
-    ├── home_view.dart         # Main journal entry screen with mock purchase dialog
-    └── history_view.dart      # Premium feature - entry history
+    ├── home_view.dart         # Main journal entry screen
+    ├── history_view.dart      # Premium feature - entry history
+    └── paywall_view.dart      # Adapty-powered subscription paywall
 ```
 
-## Mock Purchase Flow
+## Adapty Integration
 
-This starter version demonstrates the subscription flow without real payment processing:
+This app demonstrates several key Adapty SDK features:
 
-### 1. Free Features
-- Users can create and save journal entries
-- All basic functionality is available immediately
+### 1. SDK Initialization
 
-### 2. Premium Feature Gate
-- Tapping "View History" triggers the premium flow
-- Non-premium users see a mock purchase dialog
+- Adapty SDK is initialized in `main.dart` using your API key
+- Profile update listeners are configured for real-time subscription status
 
-### 3. Mock Purchase Dialog
-- Shows subscription benefits and pricing concept
-- Presents "Not Now" and "Subscribe" options
-- No real payment processing occurs
+### 2. Premium Access Control
 
-### 4. Mock Purchase Success
-- Choosing "Subscribe" immediately grants premium access
-- Shows success message via snackbar
-- User is automatically navigated to history view
-- History button text updates to show access granted
+- Uses Adapty access levels to control premium feature access
+- Profile manager automatically updates when subscription status changes
 
-### 5. Premium Status Persistence
-- Premium status is maintained throughout the app session
-- History view becomes accessible for subsequent taps
+### 3. Native Paywall
+
+- `PaywallView` implements a complete Adapty paywall
+- Fetches products from your Adapty dashboard configuration
+- Handles purchase flow and restoration
+
+### 4. Purchase Processing
+
+- Real purchase transactions through App Store/Google Play
+- Automatic receipt validation via Adapty
+- Proper error handling and user feedback
 
 ## Building for iOS
 
-For detailed iOS build instructions, see [iOS_BUILD_INSTRUCTIONS.md](iOS_BUILD_INSTRUCTIONS.md).
-
 Quick steps:
+
 1. Install Xcode and Flutter
 2. Connect your iOS device
 3. Open `ios/Runner.xcworkspace` in Xcode
@@ -101,6 +113,7 @@ Quick steps:
 ## Running the Example
 
 ### Development
+
 ```bash
 # Run on connected device or simulator
 flutter run
@@ -112,56 +125,51 @@ flutter run -d [device-id]
 # Press 'r' in terminal while app is running
 ```
 
-### Testing the Mock Flow
+### Testing the Subscription Flow
 
-1. **Launch the app** - Should start immediately with no setup required
+1. **Launch the app** - Ensure your Adapty SDK key is configured
 2. **Add journal entries** - Basic functionality available to all users
-3. **Tap "View History"** - Should show mock purchase dialog for non-premium users
-4. **Test mock purchase flow**:
-   - Tap "Subscribe" in the dialog
-   - Verify success snackbar appears
-   - Verify automatic navigation to history view
-   - Verify history button text updates
-5. **Test purchase cancellation**:
-   - Restart the app to reset premium status
-   - Tap "View History" again
-   - Tap "Not Now" in the dialog
-   - Verify dialog dismisses and user stays on home view
+3. **Tap "View History"** - Triggers the premium access check
+4. **Complete subscription flow**:
+   - Non-premium users see the Adapty paywall
+   - Choose a subscription plan and complete purchase
+   - Premium access is granted automatically
+   - History view becomes accessible
+5. **Test purchase restoration**:
+   - Use "Restore Purchases" button in paywall
+   - Previous purchases are restored automatically
 
 ### Debugging
 
 - Use `flutter doctor` to verify development environment
-- Check Flutter console for any runtime errors
+- Check Flutter console for Adapty SDK logs
+- Verify your Adapty dashboard configuration matches the app constants
 - For iOS issues, check Xcode console output
 
-## Key Features Demonstrated
+## Features
 
-- ✅ Clean app architecture for subscription integration
-- ✅ Premium feature gating mechanism
-- ✅ Mock purchase flow simulation  
-- ✅ State management for premium status
-- ✅ User experience patterns for subscription apps
-- ✅ Cross-platform Flutter implementation (iOS/Android ready)
+### ✅ Production-Ready Features
 
-## Next Steps
+- **Real subscription processing** via Adapty SDK
+- **Native paywall implementation** with product fetching
+- **Premium access control** using Adapty access levels
+- **Purchase restoration** functionality
+- **Cross-platform support** (iOS/Android)
+- **Error handling** for network and purchase failures
+- **Clean architecture** following Flutter best practices
 
-This starter version is designed to be converted to use a real subscription management SDK. Popular options include:
+### Adapty Dashboard Requirements
 
-- **Adapty** - Advanced subscription analytics and paywall management
-- **RevenueCat** - Cross-platform subscription infrastructure
-- **Native SDKs** - Platform-specific subscription handling
+This app expects your Adapty dashboard to have:
 
-### Integration Points
-
-The code is structured with clear integration points:
-
-1. **`lib/constants.dart`** - Add your SDK configuration
-2. **`lib/main.dart`** - Initialize your subscription SDK
-3. **`lib/providers/profile_manager.dart`** - Replace mock methods with SDK calls
-4. **`lib/views/home_view.dart`** - Replace mock dialog with real paywall
+- A placement with ID `"on_tap_history"`
+- An access level with ID `"premium"`
+- Configured subscription products
+- Active paywall configuration
 
 ## Learn More
 
+- [Adapty Documentation](https://adapty.io/docs)
+- [Adapty Flutter SDK Guide](https://adapty.io/docs/sdk-installation-flutter)
 - [Flutter Documentation](https://docs.flutter.dev/)
-- [Flutter In-App Purchase Guide](https://docs.flutter.dev/development/packages-and-plugins/developing-packages)
 - [App Store Connect Help](https://developer.apple.com/help/app-store-connect/)
