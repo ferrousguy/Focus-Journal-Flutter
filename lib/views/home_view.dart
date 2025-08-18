@@ -24,7 +24,7 @@ class _HomeViewState extends State<HomeView> {
       final entryText = _textController.text.trim();
       context.read<ProfileManager>().addEntry(entryText);
       _textController.clear();
-      
+
       // Show success feedback
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -37,68 +37,25 @@ class _HomeViewState extends State<HomeView> {
 
   void _viewHistory() {
     final profileManager = context.read<ProfileManager>();
-    
+
     if (profileManager.isPremium) {
       // Navigate to history screen
       Navigator.of(context).pushNamed('/history');
     } else {
-      // Show mock purchase dialog
-      _showMockPurchaseDialog();
+      _showPaywall();
     }
   }
 
-  void _showMockPurchaseDialog() async {
+  void _showPaywall() async {
     if (!mounted) return;
-    
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Upgrade to Premium'),
-          content: const Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Unlock premium features to access your journal history!'),
-              SizedBox(height: 16),
-              Text('Premium includes:'),
-              SizedBox(height: 8),
-              Text('• View all journal entries'),
-              Text('• Cloud sync'),
-              Text('• Advanced insights'),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Not Now'),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Subscribe'),
-            ),
-          ],
-        );
-      },
-    );
 
-    // If user chose to "purchase", simulate successful purchase
+    final result = await Navigator.of(context).pushNamed('/paywall');
+
     if (result == true && mounted) {
       final profileManager = context.read<ProfileManager>();
-      profileManager.mockPurchase();
-      
-      // Show success message
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Purchase successful! Welcome to Premium!'),
-          backgroundColor: Colors.green,
-          duration: Duration(seconds: 3),
-        ),
-      );
-      
-      // Navigate to history after brief delay
-      await Future.delayed(const Duration(milliseconds: 500));
-      if (mounted) {
+      await profileManager.refreshProfile();
+
+      if (profileManager.isPremium && mounted) {
         Navigator.of(context).pushNamed('/history');
       }
     }
@@ -115,9 +72,7 @@ class _HomeViewState extends State<HomeView> {
       body: Consumer<ProfileManager>(
         builder: (context, profileManager, child) {
           if (profileManager.isLoading) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (profileManager.error != null) {
@@ -170,7 +125,7 @@ class _HomeViewState extends State<HomeView> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      
+
                       TextFormField(
                         controller: _textController,
                         maxLines: 5,
@@ -186,9 +141,9 @@ class _HomeViewState extends State<HomeView> {
                           return null;
                         },
                       ),
-                      
+
                       const SizedBox(height: 16),
-                      
+
                       ElevatedButton(
                         onPressed: _saveEntry,
                         style: ElevatedButton.styleFrom(
@@ -202,9 +157,9 @@ class _HomeViewState extends State<HomeView> {
                     ],
                   ),
                 ),
-                
+
                 const SizedBox(height: 32),
-                
+
                 // View History button
                 OutlinedButton(
                   onPressed: _viewHistory,
@@ -217,17 +172,17 @@ class _HomeViewState extends State<HomeView> {
                       const Icon(Icons.history),
                       const SizedBox(width: 8),
                       Text(
-                        profileManager.isPremium 
-                          ? 'View History (${profileManager.entries.length} entries)'
-                          : 'View History (Premium Required)',
+                        profileManager.isPremium
+                            ? 'View History (${profileManager.entries.length} entries)'
+                            : 'View History (Premium Required)',
                         style: const TextStyle(fontSize: 16),
                       ),
                     ],
                   ),
                 ),
-                
+
                 const Spacer(),
-                
+
                 // Entry count display
                 Center(
                   child: Text(

@@ -1,14 +1,38 @@
 PODS:
+  - Adapty (3.10.1)
+  - adapty_flutter (3.10.0):
+    - Adapty (= 3.10.1)
+    - AdaptyPlugin (= 3.10.1)
+    - AdaptyUI (= 3.10.1)
+    - Flutter
+  - AdaptyPlugin (3.10.1):
+    - Adapty (= 3.10.1)
+    - AdaptyUI (= 3.10.1)
+  - AdaptyUI (3.10.1):
+    - Adapty (= 3.10.1)
   - Flutter (1.0.0)
 
 DEPENDENCIES:
+  - adapty_flutter (from `.symlinks/plugins/adapty_flutter/ios`)
   - Flutter (from `Flutter`)
 
+SPEC REPOS:
+  trunk:
+    - Adapty
+    - AdaptyPlugin
+    - AdaptyUI
+
 EXTERNAL SOURCES:
+  adapty_flutter:
+    :path: ".symlinks/plugins/adapty_flutter/ios"
   Flutter:
     :path: Flutter
 
 SPEC CHECKSUMS:
+  Adapty: 0f442bc6513aa2d83d719fd76491df193ad39fca
+  adapty_flutter: 251a9459a9de4962f869c9ba8b057d0087417b47
+  AdaptyPlugin: d703eded378d715887ed4e3b6d7272f5ca82e0ac
+  AdaptyUI: 86bb1aaa8be6172c1841acb11cd82601192b7266
   Flutter: e0871f40cf51350855a761d2e70bf5af5b9b5de7
 
 PODFILE CHECKSUM: 251cb053df7158f337c0712f2ab29f4e0fa474ce
